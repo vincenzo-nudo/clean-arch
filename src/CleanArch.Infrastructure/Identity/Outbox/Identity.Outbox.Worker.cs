@@ -1,4 +1,5 @@
 ﻿using CleanArch.Infrastructure.Identity.Persistence;
+using CleanArch.Infrastructure.Notifications;
 
 namespace CleanArch.Infrastructure.Identity.Outbox;
 
@@ -8,8 +9,8 @@ public sealed class IdentityOutboxWorker : BackgroundService
     private readonly ILogger<IdentityOutboxWorker> _log;
 
     private readonly Dictionary<string, Func<string, CancellationToken, Task<bool>>> _routes;
-    
-    public IdentityOutboxWorker(IServiceScopeFactory scopeFactory,   ILogger<IdentityOutboxWorker> log)
+
+    public IdentityOutboxWorker(IServiceScopeFactory scopeFactory, ILogger<IdentityOutboxWorker> log)
     {
         _scopeFactory = scopeFactory;
         _log = log;
@@ -39,7 +40,7 @@ public sealed class IdentityOutboxWorker : BackgroundService
                 var lockId = Guid.NewGuid().ToString();
 
                 var msg = await db.OutboxMessages
-                    .Where(m => m.Status ==  OutboxStatus.Pending
+                    .Where(m => m.Status == OutboxStatus.Pending
                              && m.AvailableAtUtc <= now
                              && (m.LockedUntilUtc == null || m.LockedUntilUtc < now))
                     .OrderBy(m => m.AvailableAtUtc)
@@ -106,15 +107,25 @@ public sealed class IdentityOutboxWorker : BackgroundService
         _log.LogWarning("Unknown integration event type: {Type}. Marking processed.", env.Type);
         return Task.FromResult(true);
     }
-    private Task<bool> Handle_EmailConfirmationRequestedAsync(string payload, CancellationToken ct)
+    private async Task<bool> Handle_EmailConfirmationRequestedAsync(string payload, CancellationToken ct)
     {
         var evt = JsonSerializer.Deserialize<EmailConfirmationRequested>(payload)!;
 
-        // TODO: inject/resolve an email sender and send the message.
-        // Using instance logger (no statics):
-        _log.LogInformation("Would send confirmation email to {Email} (lang={Lang})", evt.Email, evt.Language);
+        using var scope = _scopeFactory.CreateScope();
+        var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
+        _log.LogInformation("try send confirmation email to {Email} (lang={Lang})", evt.Email, evt.Language);
 
-        return Task.FromResult(true);
+        bool result = await emailService.SendRegisterConfirmationAsync(new EmailParameters
+        {
+            Email = evt.Email,
+            Language = evt.Language,
+            FirstName = evt.FirstName,
+            LastName = evt.LastName,
+            Token = evt.Token
+        });
+
+        _log.LogInformation("send confirmation email to {Email} (lang={Lang}) (result={result})", evt.Email, evt.Language, result);
+        return result;
     }
 
     private Task<bool> Handle_UserRegisteredAsync(string payload, CancellationToken ct)

@@ -1,0 +1,8 @@
+
+
+
+
+dotnet user-secrets set "Email:EmailServer"   "smtp.sendgrid.net"
+dotnet user-secrets set "Email:EmailPort"     "587"
+dotnet user-secrets set "Email:EmailUsername" "apikey"
+dotnet user-secrets set "Email:EmailPassword" "********"

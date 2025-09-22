@@ -38,6 +38,9 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "99 - Tests", "99 - Tests", "{2D6C02ED-A0F7-4EE6-83F0-C6E1FCAE31F9}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "00 - Admin", "00 - Admin", "{3808FB34-878C-4C22-B755-7D02AB953C67}"
+	ProjectSection(SolutionItems) = preProject
+		cli_commands.txt = cli_commands.txt
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CleanArch.Api.IntegrationTests", "src\CleanArch.Api.IntegrationTests\CleanArch.Api.IntegrationTests.csproj", "{8BB0A103-EC73-438A-A05E-280D8433D0AA}"
 EndProject

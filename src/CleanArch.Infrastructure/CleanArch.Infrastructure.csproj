@@ -1,11 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+		<EnableDefaultEmbeddedResourceItems>true</EnableDefaultEmbeddedResourceItems>
+	</PropertyGroup>	 
+
 	<ItemGroup>
+		<EmbeddedResource Include="Email\EmailTemplates\**\*" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.12.0" />
 		<PackageReference Include="Stripe.net" Version="42.1.0" />
 		<PackageReference Include="LargeXlsx" Version="1.12.0" />
 		<PackageReference Include="Asp.Versioning.Mvc" Version="8.1.0" />
@@ -40,10 +47,19 @@
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.8" />
 		<PackageReference Include="Microsoft.Data.Sqlite.Core" Version="9.0.8" />
 		<PackageReference Include="System.Text.Json" Version="9.0.8" />
+		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.11.2" />
+		<PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" Version="1.11.0-beta.1" />
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.11.2" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.11.1" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Hangfire" Version="1.9.0-beta.1" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.11.1" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.11.0-beta.2" />
+		
 	</ItemGroup>
 	<ItemGroup>
-	  <ProjectReference Include="..\CleanArch.Application\CleanArch.Application.csproj" />
-	  <ProjectReference Include="..\CleanArch.SharedKernel\CleanArch.SharedKernel.csproj" />
+		<ProjectReference Include="..\CleanArch.Application\CleanArch.Application.csproj" />
+		<ProjectReference Include="..\CleanArch.SharedKernel\CleanArch.SharedKernel.csproj" />
 	</ItemGroup>
-
+	 
+	 
 </Project>

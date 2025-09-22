@@ -19,6 +19,8 @@ public sealed record UserRegistered(
 public sealed record EmailConfirmationRequested(
     Guid UserId,
     string Email,
+    string FirstName,
+    string LastName,
     string Token,
     string Language,
     DateTimeOffset OccurredOnUtc);

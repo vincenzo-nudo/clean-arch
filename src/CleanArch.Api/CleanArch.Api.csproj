@@ -6,6 +6,16 @@
     <Nullable>enable</Nullable>
     <UserSecretsId>082ae28c-3617-445c-9b06-2c73b73f8f0c</UserSecretsId>
   </PropertyGroup>
+
+	<ItemGroup>
+	  <Content Remove="wwwroot\email-templates\identity-confirm-email.en.html" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Include="wwwroot\email-templates\identity-confirm-email.en.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.8">
 			<PrivateAssets>all</PrivateAssets>
@@ -15,6 +25,7 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		
 	</ItemGroup>
 	<ItemGroup>
 	  <PackageReference Include="Scrutor" Version="6.1.0" />

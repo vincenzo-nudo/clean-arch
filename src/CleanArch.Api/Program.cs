@@ -66,6 +66,15 @@ using (var scope = tempProvider.CreateScope())
 }
 #pragma warning restore ASP0000
 
+// --- Observability: traces + metrics + logs via OTLP ---
+builder.Services.AddObservability(builder.Configuration);
+
+// --- Health checks: liveness & readiness ---
+builder.Services
+    .AddHealthChecks()
+    .AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), tags: new[] { "live" });
+
+
 var app = builder.Build();
 
 // -----------------------------

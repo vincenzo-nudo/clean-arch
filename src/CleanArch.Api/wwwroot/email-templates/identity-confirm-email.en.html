@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta charset="UTF-8">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title>Welcome Email</title>
+    <style>
+        /* ===== Base styles ===== */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background-color: #F8FAFC; /* matches MudBlazor PaletteLight.Background */
+            color: #51545E;
+        }
+
+        /* Default link color → aligned with Primary */
+        a {
+            color: #6466AF; /* brand primary purple */
+            text-decoration: none;
+        }
+
+        /* Layout containers */
+        .email-wrapper {
+            width: 100%;
+            background-color: #F8FAFC;
+            padding: 0;
+        }
+
+        .email-content {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+            border: 1px solid #EAEAEC;
+        }
+
+        .email-header {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .email-body {
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* Primary action button */
+        .button {
+            display: inline-block;
+            background-color: #6466AF; /* Primary */
+            color: #FFFFFF !important;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        /* Secondary button aligned with MudBlazor Secondary color */
+        .button--secondary {
+            background-color: #FF3D71; /* Secondary */
+            color: #111827 !important; /* dark text for accessibility */
+        }
+
+        /* Footer */
+        .email-footer {
+            padding: 10px;
+            font-size: 12px;
+            color: #6B6E76;
+            text-align: center;
+        }
+
+        /* Responsive fix for small screens */
+        @media only screen and (max-width: 600px) {
+            .email-content {
+                width: 100%;
+            }
+        }
+
+        /* ===== Dark mode support ===== */
+        @media (prefers-color-scheme: dark) {
+            body, .email-wrapper {
+                background-color: #0F172A !important;
+                color: #E5E7EB !important;
+            }
+
+            .email-content {
+                background-color: #111827 !important;
+                border-color: rgba(255,255,255,0.12) !important;
+            }
+
+            .email-header a {
+                color: #E5E7EB !important;
+            }
+
+            /* Links and actions */
+            a {
+                color: #8B8EF7 !important;
+            }
+            /* dark mode primary */
+
+            /* Primary button */
+            .button {
+                background-color: #8B8EF7 !important;
+                color: #0B1020 !important;
+            }
+
+            /* Secondary button */
+            .button--secondary {
+                background-color: #FF5A76 !important;
+                color: #111827 !important;
+            }
+
+            .email-footer {
+                color: rgba(229,231,235,0.85) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hidden preview text (appears in email client snippet) -->
+    <span class="preheader" style="display:none!important;visibility:hidden;opacity:0;color:transparent;height:0;width:0;overflow:hidden;">
+        Thanks for trying out {{product_name}}. We’ve pulled together some information and resources to help you get started.
+    </span>
+
+    <table class="email-wrapper" role="presentation" cellpadding="0" cellspacing="0">
+        <tr>
+            <td>
+                <table class="email-content" role="presentation" cellpadding="0" cellspacing="0">
+                    <!-- Header -->
+                    <tr>
+                        <td class="email-header">
+                            <a href="{{product_web_site}}" title="Visit {{product_name}}">{{product_name}}</a>
+                        </td>
+                    </tr>
+
+                    <!-- Body -->
+                    <tr>
+                        <td class="email-body">
+                            <p>Welcome, {{name}}!</p>
+                            <p>Thanks for trying {{product_name}}. We’re thrilled to have you on board. To get the most out of {{product_name}}, please complete this next step:</p>
+
+                            <p style="text-align:center;">
+                                <!-- Primary CTA -->
+                                <a href="{{action_url}}" class="button" title="Confirm Email">Confirm Email</a>
+                            </p>
+
+                            <p>If you have any questions, feel free to <a href="mailto:{{support_email}}" title="Contact Support">email our customer success team</a>. We’re lightning quick at replying!</p>
+                            <p>Thank you,<br>The {{product_name}} Team</p>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td class="email-footer">
+                            <p>&copy; {{year}} {{product_name}}. All rights reserved.</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

@@ -41,6 +41,8 @@ public static class RegisterUser
             c.Enqueue(new EmailConfirmationRequested(
                 UserId: userId,
                 Email: c.Email,
+                FirstName: c.FirstName,
+                LastName: c.LastName,
                 Token: token,
                 Language: c.Language,
                 OccurredOnUtc: DateTime.UtcNow));
