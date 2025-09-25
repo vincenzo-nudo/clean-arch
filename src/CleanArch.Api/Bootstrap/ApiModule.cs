@@ -51,6 +51,7 @@ public static class ApiModule
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(c =>
         {
+            c.EnableAnnotations();
             c.DocumentFilter<SwaggerLowerCaseRoutingFilter>();
             c.SwaggerDoc("v1", new OpenApiInfo { Title = "CleanArch Starter API", Version = "v1" });
         });

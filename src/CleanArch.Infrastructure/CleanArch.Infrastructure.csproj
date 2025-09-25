@@ -13,6 +13,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.12.0" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.12.0-beta.2" />
 		<PackageReference Include="Stripe.net" Version="42.1.0" />
 		<PackageReference Include="LargeXlsx" Version="1.12.0" />
 		<PackageReference Include="Asp.Versioning.Mvc" Version="8.1.0" />
@@ -53,11 +54,11 @@
 		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.11.1" />
 		<PackageReference Include="OpenTelemetry.Instrumentation.Hangfire" Version="1.9.0-beta.1" />
 		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.11.1" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.11.0-beta.2" />
 		
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\CleanArch.Application\CleanArch.Application.csproj" />
+		<ProjectReference Include="..\CleanArch.Contracts\CleanArch.Contracts.csproj" />
 		<ProjectReference Include="..\CleanArch.SharedKernel\CleanArch.SharedKernel.csproj" />
 	</ItemGroup>
 	 

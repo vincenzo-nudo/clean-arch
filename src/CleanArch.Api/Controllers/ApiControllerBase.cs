@@ -24,5 +24,4 @@ public class ApiControllerBase : ControllerBase
 
         return Guid.Parse(companyId);
     }
-
 }

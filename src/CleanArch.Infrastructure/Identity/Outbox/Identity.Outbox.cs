@@ -1,6 +1,4 @@
-﻿using CleanArch.Infrastructure.Identity.Persistence;
-
-namespace CleanArch.Infrastructure.Identity.Outbox;
+﻿namespace CleanArch.Infrastructure.Identity.Outbox;
 public sealed class EfOutboxWriter : IOutboxWriter
 {
     private readonly IdentityContext _db;

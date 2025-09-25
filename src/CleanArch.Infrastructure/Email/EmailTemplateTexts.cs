@@ -17,4 +17,19 @@ public static class EmailTemplateTexts
             Footer = "&copy; {0} {1}. All rights reserved."
         },        
     };
+    public static readonly Dictionary<string, EmailTemplateTextsSet> OtpRegister = new()
+    {
+        ["en-US"] = new EmailTemplateTextsSet
+        {
+            Subject = "Your {0} verification code",
+            Preheader = "Use this code to confirm your email. The code expires in {1} minutes.",
+            Title = "Confirm your email",
+            Greeting = "Welcome, {0}!",
+            Body = "Use the verification code below to confirm your email and finish setting up your {0} account.",
+            Button = "",
+            Support = "If you have questions, please <a href=\"mailto:{0}\" title=\"Contact Support\">email our support team</a>. We're here to help!",
+            ThankYou = "Thank you,<br>The {0} Team",
+            Footer = "&copy; {0} {1}. All rights reserved."
+        } 
+    };
 }

@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title>{{title}}</title>
+    <style>
+        /* ===== Base styles (light) ===== */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial,sans-serif;
+            background: #F8FAFC;
+            color: #51545E;
+        }
+
+        a {
+            color: #6466AF;
+            text-decoration: none;
+        }
+
+        .email-wrapper {
+            width: 100%;
+            background: #F8FAFC;
+            padding: 0;
+        }
+
+        .email-content {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border: 1px solid #EAEAEC;
+        }
+
+        .email-header {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .email-body {
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .email-footer {
+            padding: 10px;
+            font-size: 12px;
+            color: #6B6E76;
+            text-align: center;
+        }
+        /* Code box */
+        .code-box {
+            display: inline-block;
+            background: #F8FAFC;
+            border: 1px solid #EAEAEC;
+            padding: 10px 15px;
+            font-size: 20px;
+            font-weight: bold;
+            font-family: 'Courier New', Courier, monospace;
+            color: #111827;
+            letter-spacing: 2px;
+            border-radius: 6px;
+        }
+
+        @media only screen and (max-width:600px) {
+            .email-content {
+                width: 100%;
+            }
+        }
+        /* ===== Dark mode ===== */
+        @media (prefers-color-scheme: dark) {
+            body, .email-wrapper {
+                background: #0F172A !important;
+                color: #E5E7EB !important;
+            }
+
+            .email-content {
+                background: #111827 !important;
+                border-color: rgba(255,255,255,0.12) !important;
+            }
+
+            .email-header a {
+                color: #E5E7EB !important;
+            }
+
+            a {
+                color: #8B8EF7 !important;
+            }
+
+            .code-box {
+                background: #1E293B !important;
+                border-color: rgba(255,255,255,0.12) !important;
+                color: #FFFFFF !important;
+            }
+
+            .email-footer {
+                color: rgba(229,231,235,0.85) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Preheader for inbox preview -->
+    <span style="display:none!important;visibility:hidden;opacity:0;height:0;width:0;overflow:hidden;">
+        {{preheader}}
+    </span>
+
+    <table class="email-wrapper" width="100%" cellpadding="0" cellspacing="0" role="presentation">
+        <tr>
+            <td align="center" valign="top">
+                <table class="email-content" cellpadding="0" cellspacing="0" role="presentation">
+                    <!-- Header -->
+                    <tr>
+                        <td class="email-header">
+                            <a href="{{product_web_site}}" title="{{header_title}}">{{product_name}}</a>
+                        </td>
+                    </tr>
+
+                    <!-- Body -->
+                    <tr>
+                        <td class="email-body">
+                            <h2 style="margin:0 0 8px 0;">{{title}}</h2>
+                            <p>{{greeting}}</p>
+                            <p>{{body}}</p>
+
+                            <!-- Optional context line (e.g., company name for invitations); empty if not used -->
+                            <p>{{context_line}}</p>
+
+                            <p style="text-align:center;margin:24px 0;">
+                                <span class="code-box">{{verification_code}}</span>
+                            </p>
+
+                            <!-- Code hint: expires, one-time, do-not-share -->
+                            <p style="font-size:13px;opacity:0.85;">{{code_hint}}</p>
+
+                            <p>{{support}}</p>
+                            <p>{{thank_you}}</p>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td class="email-footer">
+                            <p>{{footer}}</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

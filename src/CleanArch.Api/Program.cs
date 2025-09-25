@@ -6,7 +6,11 @@
 using CleanArch.Api.Bootstrap;             // API presentation module (services + middleware)
 using CleanArch.Infrastructure.Bootstrap;
 using CleanArch.Infrastructure.Identity.Persistence;
-using FluentValidation;  // IdentityModule (Db + Identity + adapters)
+using FluentValidation;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using System.Text.Json;  // IdentityModule (Db + Identity + adapters)
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -57,25 +61,53 @@ services.AddOutboxModule();
 // localization (en-US/it-IT/es-ES/de-DE/fr-FR), CORS, Swagger, rate limiting, forwarded headers
 services.AddApiPresentation();
 
-#pragma warning disable ASP0000 
-using (var tempProvider = services.BuildServiceProvider())
-using (var scope = tempProvider.CreateScope())
-{
-    // Apply Migration (if needed) and seed initial data
-    await SeedInitialData.Initialize(scope.ServiceProvider);
-}
-#pragma warning restore ASP0000
-
 // --- Observability: traces + metrics + logs via OTLP ---
 builder.Services.AddObservability(builder.Configuration);
 
 // --- Health checks: liveness & readiness ---
-builder.Services
-    .AddHealthChecks()
-    .AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy(), tags: new[] { "live" });
+var health = builder.Services.AddHealthChecks()
+    // Liveness: process is up
+    .AddCheck("self", () => HealthCheckResult.Healthy(), tags: new[] { "live" })
+    // Readiness: DB reachable via EF DbContext (preferred over raw socket)
+    .AddDbContextCheck<IdentityContext>("db", tags: new[] { "ready" });
 
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    // Apply Migration (if needed) and seed initial data
+    await SeedInitialData.Initialize(scope.ServiceProvider);
+}
+
+// Health endpoints
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = r => r.Tags.Contains("live")
+});
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = r => r.Tags.Contains("ready"),
+    // Return a compact JSON payload to help debugging
+    ResponseWriter = async (ctx, report) =>
+    {
+        ctx.Response.ContentType = "application/json";
+        var payload = new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(e => new
+            {
+                name = e.Key,
+                status = e.Value.Status.ToString(),
+                error = e.Value.Exception?.Message,
+                durationMs = (int)e.Value.Duration.TotalMilliseconds
+            })
+        };
+        await ctx.Response.WriteAsync(JsonSerializer.Serialize(payload));
+    }
+});
+
 
 // -----------------------------
 // HTTP pipeline
@@ -88,3 +120,5 @@ app.MapControllers();
 
 // Entry point
 app.Run();
+
+public partial class Program { } // expose Program to integration tests

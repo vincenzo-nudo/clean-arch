@@ -1,7 +1,4 @@
-﻿using CleanArch.Infrastructure.Notifications;
-using CleanArch.Infrastructure.Providers;
-using Microsoft.Extensions.Options;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace CleanArch.Infrastructure.Email;
 
@@ -9,16 +6,22 @@ public class EmailService : IEmailService
 {
     private readonly EmailOptions _emailOptions;
     private readonly ProductOptions _productOptions;
+    private readonly SignupOtpOptions _otpOptions;
     private readonly IEmailTemplateProvider _templateProvider;
     private readonly IEmailSenderKit _mailKit;
+    private const string DefaultLanguage = "en-US";
+    private const string IdentityOtpEmail = "identity-otp-email";
+    private const string IdentityConfirmEmail = "identity-confirm-email";
     public EmailService(
-        IOptions<EmailOptions> emailOptions, 
-        IOptions<ProductOptions> productOptions, 
+        IOptions<EmailOptions> emailOptions,
+        IOptions<ProductOptions> productOptions,
         IEmailTemplateProvider templateProvider,
+        IOptions<SignupOtpOptions> otpOptions,
         IEmailSenderKit mailKit)
     {
         _emailOptions = emailOptions.Value;
         _productOptions = productOptions.Value;
+        _otpOptions = otpOptions.Value;
         _mailKit = mailKit;
         _templateProvider = templateProvider;
     }
@@ -26,20 +29,59 @@ public class EmailService : IEmailService
     public async Task<bool> SendRegisterConfirmationAsync(EmailParameters data, CancellationToken cancel = default)
     {
         var lang = DenormalizeCulture(data.Language);
-        var texts = GetTextsOrDefault(EmailTemplateTexts.RegisterConfirmation, data.Language, "en-US");
+        var texts = GetTextsOrDefault(EmailTemplateTexts.RegisterConfirmation, data.Language, DefaultLanguage);
 
-        var html = _templateProvider.Read("identity-confirm-email", lang!);
+        var html = _templateProvider.Read(IdentityConfirmEmail, lang!);
 
         // Common placeholders (product_name, product_web_site, support_email, name, year, header_title)
         html = ReplaceCommonPlaceholders(html, data);
 
         html = ReplaceTemplateTexts(html, texts, data);
-        
+
         var subject = GetSubject(texts);
         return await _mailKit.SendEmailAsync(_emailOptions, new List<string> { data.Email }, subject, html, null, true, false, 10000, cancel);
 
     }
+    public async Task<bool> SendEmailVerificationCodeAsync(EmailVerificationCodeParameters data, CancellationToken cancel = default)
+    {
+        var lang = DenormalizeCulture(data.Language);
+        var texts = GetTextsOrDefault(EmailTemplateTexts.OtpRegister, lang!, DefaultLanguage);
+        return await SendOtpAsync(texts, data, data.VerificationCode, contextLine: string.Empty, cancel);
+    }
+    private async Task<bool> SendOtpAsync(EmailTemplateTextsSet texts, EmailParameters data, string code, string? contextLine,CancellationToken cancel)
+    {
+        var lang = DenormalizeCulture(data.Language);
 
+        var html = _templateProvider.Read(IdentityOtpEmail, lang!);
+        html = ReplaceCommonPlaceholders(html, data);
+
+        var minutes = _otpOptions.OtpWindowMinutes > 0 ? _otpOptions.OtpWindowMinutes : 10;
+        var codeHint = GetCodeHint(lang!, minutes);
+
+        // Fill text placeholders (includes preheader with {1} if present)
+        html = ReplaceTemplateTexts(html, texts, data, code: code, minutes: minutes);
+
+        // Extra placeholders specific to OTP template
+        html = html
+            .Replace("{{code_hint}}", codeHint)
+            .Replace("{{context_line}}", contextLine ?? string.Empty);
+
+        var subject = GetSubject(texts, minutes);
+        return await _mailKit.SendEmailAsync(_emailOptions, new List<string> { data.Email }, subject, html, null, true, false, 10000, cancel);
+    }
+
+    private static string GetCodeHint(string lang, int minutes)
+    {
+        switch (lang)
+        {
+            case "it":
+                return $"Il codice scade tra {minutes} minuti e può essere usato una sola volta. Non condividerlo con nessuno.";
+            case "fr":
+                return $"Le code expire dans {minutes} minutes et ne peut être utilisé qu’une seule fois. Ne le partagez avec personne.";
+            default:
+                return $"This code expires in {minutes} minutes and can be used once. Do not share it with anyone.";
+        }
+    }
     private static EmailTemplateTextsSet GetTextsOrDefault(IReadOnlyDictionary<string, EmailTemplateTextsSet> dict, string lang, string defaultLang)
     {
         // Try exact key
@@ -85,7 +127,7 @@ public class EmailService : IEmailService
     private string ReplaceTemplateTexts(
        string html,
        EmailTemplateTextsSet texts,
-       EmailParameters data,       
+       EmailParameters data,
        string? code = null,
        int? minutes = null)
     {
@@ -149,5 +191,4 @@ public class EmailService : IEmailService
             };
         }
     }
-
 }

@@ -1,12 +1,6 @@
-﻿using CleanArch.Infrastructure.Identity.Persistence;
+﻿namespace CleanArch.Infrastructure.Identity.Stores;
 
-namespace CleanArch.Infrastructure.Identity.Stores;
-
-// Purpose: concrete adapter over ASP.NET Identity (UserManager) that implements IIdentityStore.
-// Uses GUID-based ApplicationUser.
-public sealed class AspNetIdentityStore(
-    UserManager<ApplicationUser> userManager,
-    IdentityContext identityDb) : IIdentityStore
+public sealed class AspNetIdentityStore(UserManager<ApplicationUser> userManager) : IIdentityStore
 {
     public async Task<Guid> CreateAsync(
         string email,
@@ -53,5 +47,39 @@ public sealed class AspNetIdentityStore(
             ?? throw IdentityErrors.UserNotFound(userId.ToString());
 
         return await userManager.GenerateEmailConfirmationTokenAsync(user);
+    }
+
+    /// <summary>
+    /// Case-insensitive email lookup using normalized email.
+    /// Returns null if not found.
+    /// </summary>
+    public async Task<Guid?> FindUserIdByEmailAsync(string email, CancellationToken ct)
+    {
+        var normalized = userManager.NormalizeEmail(email);
+        var id = await userManager.Users
+            .AsNoTracking()
+            .Where(u => u.NormalizedEmail == normalized)
+            .Select(u => (Guid?)u.Id)
+            .FirstOrDefaultAsync(ct);
+
+        return id;
+    }
+
+    // <summary>
+    /// Marks EmailConfirmed=true for the given user. Returns true if updated or already confirmed.
+    /// Uses direct state update (token-less) for the OTP flow.
+    /// </summary>
+    public async Task<bool> MarkEmailConfirmedAsync(Guid userId, CancellationToken ct)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null) return false;
+
+        if (user.EmailConfirmed) return true;
+
+        user.EmailConfirmed = true;
+
+        // Use UserManager to persist changes to keep Identity stamps consistent.
+        var updated = await userManager.UpdateAsync(user);
+        return updated.Succeeded;
     }
 }

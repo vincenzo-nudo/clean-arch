@@ -1,4 +1,6 @@
-﻿namespace CleanArch.Contracts.Integration.Identity;
+﻿using CleanArch.Contracts.Commons;
+
+namespace CleanArch.Contracts.Integration.Identity;
 
 /// <summary>
 /// Emitted after a user account has been created successfully.
@@ -24,3 +26,15 @@ public sealed record EmailConfirmationRequested(
     string Token,
     string Language,
     DateTimeOffset OccurredOnUtc);
+
+// integration event emitted when an OTP code must be emailed.
+public sealed record OtpCodeIssued(
+    Guid UserId,
+    string Email,    
+    string FirstName,
+    string LastName,
+    string Language,
+    string Code,
+    int TtlSeconds,
+    Guid ChallengeId,
+    OtpPurpose Purpose);

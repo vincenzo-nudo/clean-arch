@@ -9,3 +9,7 @@ public class EmailParameters
     public string Language { get; set; } = default!;
     public string Token { get; set; } = default!;
 }
+public class EmailVerificationCodeParameters : EmailParameters
+{
+    public required string VerificationCode { get; set; }
+}
